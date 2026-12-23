@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart City | CivicFix</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head><body>
+{% if session.get('uid') %}
+<div class="shell"><aside><a class="brand" href="{{ url_for('home') }}">◈ CivicFix</a>
+{% if session.get('role')=='citizen' %}
+<a class="primary sidebutton" href="{{ url_for('report') }}">＋ Report an Issue</a>
+<nav><a href="{{ url_for('dashboard') }}?view=dashboard">▦　Dashboard</a><a href="{{ url_for('dashboard') }}?view=reports">▤　My Reports</a><a href="{{ url_for('dashboard') }}?view=analytics">▥　Analytics</a><a href="{{ url_for('dashboard') }}?view=profile">♙　Profile</a></nav>
+{% else %}<nav><a href="{{ url_for('admin_page') }}">▦　Admin Dashboard</a><a href="{{ url_for('admin_page') }}?view=reports">▤　All Reports</a><a href="{{ url_for('admin_page') }}?view=analytics">▥　Analytics</a></nav>{% endif %}
+<a class="logout" href="{{ url_for('logout') }}">⇥　Log Out</a></aside>
+<section class="workspace"><header><form method="get" action="{{ url_for('admin_page') if session.get('role')=='admin' else url_for('dashboard') }}"><input name="q" placeholder="⌕  Search issues..." value="{{ request.args.get('q','') }}"><button>Search</button></form><span class="user">{{ session.name }} · {{ session.role|title }}</span></header>
+<main>{% for m in get_flashed_messages() %}<div class="notice">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main></section></div>
+{% else %}<header class="public"><a class="brand" href="/">◈ CivicFix</a><div><a href="{{ url_for('citizen_login') }}">Citizen Login</a> <a href="{{ url_for('admin_login') }}">Admin Login</a></div></header><main class="publicmain">{% for m in get_flashed_messages() %}<div class="notice">{{ m }}</div>{% endfor %}{{ self.body() }}</main>{% endif %}
+</body></html>

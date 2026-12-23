@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+{% set view=request.args.get('view','reports') %}
+{% set pending=rows|selectattr('status','equalto','Pending')|list|length %}
+{% set progress=rows|selectattr('status','equalto','In Progress')|list|length %}
+{% set resolved=rows|selectattr('status','equalto','Resolved')|list|length %}
+<div class="heading"><div><h1>{{ {'dashboard':'Citizen Dashboard','reports':'My Reports','analytics':'Report Statistics','profile':'My Profile'}.get(view,'My Reports') }}</h1><p>Manage and track your reported city issues</p></div><a class="primary" href="{{ url_for('report') }}">＋ New Report</a></div>
+{% if view=='profile' %}<div class="panel"><h2>Citizen Profile</h2><p>Name: {{ session.name }}</p><p>Role: Citizen</p></div>
+{% else %}
+<div class="stats">
+{% for label,num,ico in [('Total Reports',rows|length,'▤'),('In Progress',progress,'◷'),('Pending Approval',pending,'◴'),('Completed',resolved,'✓')] %}
+<div class="stat"><span class="symbol">{{ ico }}</span><p>{{ label }}</p><strong>{{ num }}</strong></div>{% endfor %}
+</div>
+<div class="contentgrid"><section><h2>Your Reports</h2><p>All issues you have reported</p><div class="reports">
+{% for r in rows %}{% set q=request.args.get('q','')|lower %}{% if not q or q in (r.category ~ ' ' ~ r.description ~ ' ' ~ r.location ~ ' ' ~ r.ticket)|lower %}
+<article class="panel"><div class="cardtop"><h3>{{ r.category }}</h3><span class="status {{ r.status|lower|replace(' ','-') }}">{{ r.status }}</span></div><p>{{ r.description }}</p><p>⌖ {{ r.location }}</p><small>{{ r.ticket }} · {{ r.created }}</small>
+<div class="track"><i style="width:{{ 100 if r.status=='Resolved' else 50 if r.status=='In Progress' else 10 }}%"></i></div>
+<details><summary>View Details</summary><p>Ticket: {{ r.ticket }}<br>Status: {{ r.status }}<br>Location: {{ r.location }}</p></details></article>
+{% endif %}{% else %}<div class="panel">No reports yet. <a href="{{ url_for('report') }}">Report your first issue</a>.</div>{% endfor %}
+</div></section><aside class="panel statistics"><h2>Report Statistics</h2><p>Your reporting activity overview</p>
+{% for label,n in [('Completed',resolved),('In Progress',progress),('Pending',pending)] %}<div class="metric"><span>{{ label }}</span><b>{{ n }}</b></div><div class="track"><i style="width:{{ (100*n/(rows|length)) if rows|length else 0 }}%"></i></div>{% endfor %}
+</aside></div>{% endif %}{% endblock %}
